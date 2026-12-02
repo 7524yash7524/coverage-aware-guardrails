@@ -4,6 +4,10 @@ A calibrated Responsible AI checker. Built for the Accenture Innovation Challeng
 
 **Live demo:** [coverage-aware-guardrails.streamlit.app](https://coverage-aware-guardrails-dwuy4twdkxehhtjrvbkvgx.streamlit.app/) &nbsp;|&nbsp; **Business proposal:** [`business_proposal.md`](business_proposal.md) &nbsp;|&nbsp; **Built on:** [SSRN 7300198](https://doi.org/10.2139/ssrn.7300198)
 
+*The free app sleeps when nobody has used it for a while. If you see a wake-up screen, click the button and give it about 30 seconds.*
+
+![Coverage-Aware Guardrails dashboard: per-use-case risk tolerance settings and raw score distributions](docs/dashboard.jpg)
+
 ## The problem
 
 Most AI guardrails block or allow a response by thresholding a raw "confidence" score from a judge model. That score has no guaranteed link to real risk, and one global threshold over-flags some use cases while under-flagging others.
