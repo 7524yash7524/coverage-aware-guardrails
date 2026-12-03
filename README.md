@@ -32,20 +32,22 @@ Setup: 3,000 simulated responses (1,500 per use case), random 50/50 calibration/
 |---|---:|---:|
 | Global threshold (pooled) | 7.0% | 11.3% |
 | Per-bucket empirical quantile | 7.0% | 13.0% |
-| Per-bucket Conformal Risk Control | 7.0% | 13.0% |
+| Per-bucket Conformal Risk Control | 3.5% | 13.0% |
 
-On this single run the customer-facing miss rate (7.0%) is above its 5% target, and all three methods land close to each other. The guarantee is about the *average*, so I also repeated the whole pipeline across seeds.
+On this single run Conformal Risk Control is the only method that meets the 5% customer-facing target (3.5%); the two baselines miss 7.0%. On the internal copilot all three are under 15%. The guarantee is about the *average*, so I also repeated the whole pipeline across seeds.
 
 **60 repeated runs, test miss rate:**
 
 | Use case | Target | Mean | Std | Min to max |
 |---|---:|---:|---:|---|
-| Customer-facing | 5% | 5.05% | 3.85 pts | 0.0% to 15.2% |
-| Internal copilot | 15% | 16.05% | 4.88 pts | 4.5% to 26.4% |
+| Customer-facing | 5% | 4.06% | 3.89 pts | 0.0% to 15.2% |
+| Internal copilot | 15% | 15.61% | 4.81 pts | 4.5% to 26.4% |
 
-The average tracks the target, but a single run can be far off. Each test bucket has few truly risky cases, so the miss rate is noisy. This is why the dashboard reports a confidence interval and a multi-seed check instead of a single number.
+The average sits at or near the target: the internal-copilot mean is 0.6 points above 15%, which is about one standard error over 60 runs (a 300-run check gives 14.7%). A single run can still be far off. Each test bucket has few truly risky cases, so the miss rate is noisy. This is why the dashboard reports a confidence interval and a multi-seed check instead of a single number.
 
-**What conformal calibration adds on this data:** a controlled threshold per use case and a "review / edit" band between allow and block (1.1% and 10.8% of responses in the two buckets on seed 42). It did not clearly beat the simpler per-bucket baseline on miss rate in the single run.
+**What conformal calibration adds on this data:** a controlled threshold per use case and a "review / edit" band between allow and block (0.0% and 10.8% of responses in the two buckets on seed 42).
+
+**Correction (December 2026):** an earlier version computed the Conformal Risk Control bound with *n* = all calibration responses instead of *n* = truly risky calibration responses. That made the bound too loose, and over 300 runs the customer-facing average miss rate was 5.4%, above its 5% target. The fix is one line in `core/conformal.py`; a test now checks the guarantee on simulated data, and the numbers above are from the fixed code.
 
 ## What is in the repo
 

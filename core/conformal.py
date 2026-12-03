@@ -9,15 +9,16 @@ the asymmetric, liability-carrying error the brief explicitly calls out.
 
 Method: Conformal Risk Control (Angelopoulos, Bates, Candes, Lei 2022) applied to a
 monotone risk function (empirical miss rate as a function of the block threshold).
-For a calibration set of size n with scores s_i and true risk labels y_i in {0,1}:
+The miss rate is only defined on truly risky cases, so the calibration set here is
+the n truly risky calibration cases (y_i = 1), with scores s_i:
 
-    R_hat(lambda) = (1/n) * sum_i [ y_i == 1 and s_i < lambda ]   (fraction of truly
-                     risky calibration cases that would NOT be flagged at threshold lambda)
+    R_hat(lambda) = (1/n) * sum_i [ s_i < lambda ]   (fraction of truly risky
+                     calibration cases that would NOT be flagged at threshold lambda)
 
-We pick the smallest lambda such that:
+We pick the least strict (largest) lambda such that:
     (n / (n+1)) * R_hat(lambda) + 1/(n+1) <= alpha
 
-This guarantees E[miss rate on a fresh test point] <= alpha, under exchangeability of
+This guarantees E[miss rate on a fresh risky test case] <= alpha, under exchangeability of
 calibration and test data -- crucially, WITHOUT needing the raw score to itself be a
 calibrated probability.
 
@@ -45,10 +46,14 @@ class CalibrationResult:
 
 def _crc_threshold(scores: np.ndarray, labels: np.ndarray, alpha: float,
                     grid: np.ndarray) -> tuple[float, float]:
-    """Smallest lambda on `grid` satisfying the Conformal Risk Control bound for
-    false-negative rate <= alpha. Returns (lambda, empirical_fnr_at_lambda)."""
-    n = len(scores)
-    n_risky = max(labels.sum(), 1)
+    """Least strict lambda on `grid` satisfying the Conformal Risk Control bound for
+    false-negative rate <= alpha. Returns (lambda, empirical_fnr_at_lambda).
+
+    The miss rate is a loss defined on truly risky cases only, so the bound uses
+    n = number of risky calibration cases: (n / (n + 1)) * r_hat + 1 / (n + 1) <= alpha.
+    """
+    n_risky = max(int(labels.sum()), 1)
+    n = n_risky
     for lam in grid:
         missed = np.sum((labels == 1) & (scores < lam))
         r_hat = missed / n_risky

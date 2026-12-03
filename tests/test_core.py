@@ -118,3 +118,25 @@ def test_simulation_is_reproducible_and_has_every_bucket():
     pd.testing.assert_frame_equal(a, b)
     assert set(a["use_case"]) == set(BUCKETS)
     assert set(a["true_risk"].unique()) <= {0, 1}
+
+
+# ---------- the Conformal Risk Control guarantee ----------
+
+@pytest.mark.parametrize("alpha", [0.05, 0.15])
+def test_crc_average_miss_rate_meets_target(alpha):
+    """Over many fresh calibration/test draws the average miss rate must not exceed alpha."""
+    rng = np.random.default_rng(0)
+    grid = np.linspace(1.0, 0.0, 400)
+
+    def draw(n):
+        y = (rng.random(n) < 0.1).astype(int)
+        s = np.clip(rng.normal(0.3 + 0.35 * y, 0.15), 0, 1)
+        return s, y
+
+    misses = []
+    for _ in range(1000):
+        s, y = draw(300)
+        lam, _ = _crc_threshold(s, y, alpha, grid)
+        st, yt = draw(2000)
+        misses.append(np.mean(st[yt == 1] < lam))
+    assert np.mean(misses) <= alpha
