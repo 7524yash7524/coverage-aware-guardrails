@@ -1,5 +1,7 @@
 # Coverage-Aware Guardrails
 
+[![tests](https://github.com/7524yash7524/coverage-aware-guardrails/actions/workflows/tests.yml/badge.svg)](https://github.com/7524yash7524/coverage-aware-guardrails/actions/workflows/tests.yml)
+
 A calibrated Responsible AI checker. Built for the Accenture Innovation Challenge 2026, Round 2 (ControlPlane.ai track).
 
 **Live demo:** [coverage-aware-guardrails.streamlit.app](https://coverage-aware-guardrails-dwuy4twdkxehhtjrvbkvgx.streamlit.app/) &nbsp;|&nbsp; **Business proposal:** [`business_proposal.md`](business_proposal.md) &nbsp;|&nbsp; **Built on:** [SSRN 7300198](https://doi.org/10.2139/ssrn.7300198)
